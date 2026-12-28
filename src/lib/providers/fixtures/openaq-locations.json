@@ -1,0 +1,267 @@
+{
+	"meta": {
+		"name": "openaq-api",
+		"website": "/",
+		"page": 1,
+		"limit": 100,
+		"found": 60
+	},
+	"results": [
+		{
+			"id": 3194367,
+			"name": "Dept. of Public Health and Informatics, Jahangirnagar University",
+			"locality": null,
+			"timezone": "Asia/Dhaka",
+			"country": {
+				"id": 128,
+				"code": "BD",
+				"name": "Bangladesh"
+			},
+			"provider": {
+				"id": 66,
+				"name": "AirGradient"
+			},
+			"isMobile": false,
+			"isMonitor": false,
+			"instruments": [
+				{
+					"id": 12496918,
+					"name": "AirGradient Open Air (O-1PS)"
+				}
+			],
+			"sensors": [
+				{
+					"id": 11106526,
+					"name": "pm1 µg/m³",
+					"parameter": {
+						"id": 19,
+						"name": "pm1",
+						"units": "µg/m³",
+						"displayName": "PM1"
+					}
+				},
+				{
+					"id": 11106524,
+					"name": "pm10 µg/m³",
+					"parameter": {
+						"id": 1,
+						"name": "pm10",
+						"units": "µg/m³",
+						"displayName": "PM10"
+					}
+				},
+				{
+					"id": 11106529,
+					"name": "pm25 µg/m³",
+					"parameter": {
+						"id": 2,
+						"name": "pm25",
+						"units": "µg/m³",
+						"displayName": "PM2.5"
+					}
+				},
+				{
+					"id": 11106525,
+					"name": "relativehumidity %",
+					"parameter": {
+						"id": 98,
+						"name": "relativehumidity",
+						"units": "%",
+						"displayName": "RH"
+					}
+				},
+				{
+					"id": 11106528,
+					"name": "temperature c",
+					"parameter": {
+						"id": 100,
+						"name": "temperature",
+						"units": "c",
+						"displayName": "Temperature (C)"
+					}
+				},
+				{
+					"id": 11106527,
+					"name": "um003 particles/cm³",
+					"parameter": {
+						"id": 125,
+						"name": "um003",
+						"units": "particles/cm³",
+						"displayName": "PM0.3 count"
+					}
+				}
+			],
+			"coordinates": {
+				"latitude": 23.888280501941725,
+				"longitude": 90.26536993068466
+			},
+			"licenses": [
+				{
+					"id": 41,
+					"name": "CC BY 4.0",
+					"attribution": {
+						"name": "Dept. of Public Health and Informatics, Jahangirnagar University",
+						"url": null
+					},
+					"dateFrom": "2023-07-15",
+					"dateTo": null
+				}
+			],
+			"bounds": [90.26536993068466, 23.888280501941725, 90.26536993068466, 23.888280501941725],
+			"distance": 19080.37361011,
+			"datetimeFirst": {
+				"utc": "2024-10-28T08:00:00Z",
+				"local": "2024-10-28T14:00:00+06:00"
+			},
+			"datetimeLast": {
+				"utc": "2026-12-28T09:00:00Z",
+				"local": "2026-12-28T15:00:00+06:00"
+			}
+		},
+		{
+			"id": 6157905,
+			"name": "RAJUK Uttara Apartment Project, Sector - 18, Uttara",
+			"locality": null,
+			"timezone": "Asia/Dhaka",
+			"country": {
+				"id": 128,
+				"code": "BD",
+				"name": "Bangladesh"
+			},
+			"provider": {
+				"id": 66,
+				"name": "AirGradient"
+			},
+			"isMobile": false,
+			"isMonitor": false,
+			"instruments": [
+				{
+					"id": 24,
+					"name": "AirGradient Open Air Generation 1 (O-1PST)"
+				}
+			],
+			"sensors": [
+				{
+					"id": 14839068,
+					"name": "pm1 µg/m³",
+					"parameter": {
+						"id": 19,
+						"name": "pm1",
+						"units": "µg/m³",
+						"displayName": "PM1"
+					}
+				},
+				{
+					"id": 14839069,
+					"name": "pm25 µg/m³",
+					"parameter": {
+						"id": 2,
+						"name": "pm25",
+						"units": "µg/m³",
+						"displayName": "PM2.5"
+					}
+				},
+				{
+					"id": 14839070,
+					"name": "relativehumidity %",
+					"parameter": {
+						"id": 98,
+						"name": "relativehumidity",
+						"units": "%",
+						"displayName": "RH"
+					}
+				},
+				{
+					"id": 14839071,
+					"name": "temperature c",
+					"parameter": {
+						"id": 100,
+						"name": "temperature",
+						"units": "c",
+						"displayName": "Temperature (C)"
+					}
+				},
+				{
+					"id": 14839072,
+					"name": "um003 particles/cm³",
+					"parameter": {
+						"id": 125,
+						"name": "um003",
+						"units": "particles/cm³",
+						"displayName": "PM0.3 count"
+					}
+				}
+			],
+			"coordinates": {
+				"latitude": 23.856237,
+				"longitude": 90.356837
+			},
+			"licenses": [
+				{
+					"id": 41,
+					"name": "CC BY 4.0",
+					"attribution": {
+						"name": "RAJUK Uttara Apartment Project",
+						"url": null
+					},
+					"dateFrom": "2023-07-15",
+					"dateTo": null
+				}
+			],
+			"bounds": [90.356837, 23.856237, 90.356837, 23.856237],
+			"distance": 9511.59473897,
+			"datetimeFirst": {
+				"utc": "2025-12-09T11:00:00Z",
+				"local": "2025-12-09T17:00:00+06:00"
+			},
+			"datetimeLast": {
+				"utc": "2026-12-28T09:00:00Z",
+				"local": "2026-12-28T15:00:00+06:00"
+			}
+		},
+		{
+			"id": 22,
+			"name": "SPARTAN - Dhaka University",
+			"locality": null,
+			"timezone": "Asia/Dhaka",
+			"country": {
+				"id": 128,
+				"code": "BD",
+				"name": "Bangladesh"
+			},
+			"provider": {
+				"id": 226,
+				"name": "Spartan"
+			},
+			"isMobile": false,
+			"isMonitor": true,
+			"instruments": [
+				{
+					"id": 2,
+					"name": "Government Monitor"
+				}
+			],
+			"sensors": [
+				{
+					"id": 41,
+					"name": "pm25 µg/m³",
+					"parameter": {
+						"id": 2,
+						"name": "pm25",
+						"units": "µg/m³",
+						"displayName": "PM2.5"
+					}
+				}
+			],
+			"coordinates": {
+				"latitude": 23.728,
+				"longitude": 90.398
+			},
+			"licenses": null,
+			"bounds": [90.398, 23.728, 90.398, 23.728],
+			"distance": 8019.16615859,
+			"datetimeFirst": null,
+			"datetimeLast": null
+		}
+	]
+}
