@@ -29,6 +29,15 @@ describe('dictionaries', () => {
 	});
 });
 
+describe('general advice', () => {
+	it('warns sensitive people, because it is the default profile', () => {
+		expect(en.advice.general.moderate).toContain('sensitive');
+		expect(en.advice.general['unhealthy-sensitive']).toMatch(/Children, older people .* asthma/);
+		expect(bn.advice.general.moderate).toContain('সংবেদনশীল');
+		expect(bn.advice.general['unhealthy-sensitive']).toMatch(/শিশু, বয়স্ক .* হাঁপানি/);
+	});
+});
+
 describe('num', () => {
 	it('uses Bangla digits, one decimal place at most and no grouping', () => {
 		expect(num('bn', 1234.56)).toBe('১২৩৪.৬');

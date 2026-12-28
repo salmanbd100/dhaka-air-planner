@@ -23,8 +23,9 @@ export const en = {
 	advice: {
 		general: {
 			good: 'A good time to be outside and to open the windows.',
-			moderate: 'Fine for most people. Enjoy your time outside.',
-			'unhealthy-sensitive': 'Fine for short trips; ease off if you start coughing.',
+			moderate: 'Fine for most people; if you are very sensitive, ease off long hard exercise.',
+			'unhealthy-sensitive':
+				'Fine for most people. Children, older people and anyone with asthma should cut back on time outdoors.',
 			unhealthy: 'Limit exercise outdoors and consider a well-fitted mask.',
 			'very-unhealthy': 'Avoid going out, keep windows closed and wear a mask if you must.',
 			hazardous: 'Stay indoors if you can, with windows closed.'

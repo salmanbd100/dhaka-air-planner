@@ -14,7 +14,9 @@
 	let data = $state.raw<AirData>();
 	let failed = $state(false);
 	let prefs = $state.raw<Prefs>({ lang: 'en', profile: 'general' });
-	const t = $derived(DICTIONARIES[prefs.lang]);
+	// Derived so that a profile change does not reach the charts and rebuild them.
+	const lang = $derived(prefs.lang);
+	const t = $derived(DICTIONARIES[lang]);
 
 	function choose(change: Partial<Prefs>) {
 		prefs = { ...prefs, ...change };
@@ -22,7 +24,7 @@
 	}
 
 	$effect(() => {
-		document.documentElement.lang = prefs.lang;
+		document.documentElement.lang = lang;
 	});
 
 	// Fetched in the browser: loading at prerender time would freeze the data into the build.
@@ -45,11 +47,11 @@
 	<header class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-start justify-between gap-2">
 			<h1 class="text-3xl font-semibold">{t.title}</h1>
-			<LangToggle lang={prefs.lang} onchange={(lang: Lang) => choose({ lang })} />
+			<LangToggle {lang} onchange={(choice: Lang) => choose({ lang: choice })} />
 		</div>
 		<p class="text-zinc-600">{t.tagline}</p>
 		<ProfilePicker
-			lang={prefs.lang}
+			{lang}
 			profile={prefs.profile}
 			onchange={(profile: Profile) => choose({ profile })}
 		/>
@@ -61,9 +63,9 @@
 				⚠ {t.outdated}
 			</p>
 		{/if}
-		<NowCard latest={data.latest} lang={prefs.lang} profile={prefs.profile} />
-		<TrendChart series={data.series} lang={prefs.lang} />
-		<HeatmapChart heatmap={data.heatmap} lang={prefs.lang} />
+		<NowCard latest={data.latest} {lang} profile={prefs.profile} />
+		<TrendChart series={data.series} {lang} />
+		<HeatmapChart heatmap={data.heatmap} {lang} />
 	{:else if failed}
 		<p role="alert">{t.unavailable}</p>
 	{:else}
