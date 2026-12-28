@@ -6,7 +6,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 // Each data commit triggers a deploy. Leaving the data out of the version keeps the service worker
-// the same, so visitors do not store the whole app again eight times a day.
+// the same, so visitors do not store the whole app again with every refresh.
 function appVersion(): string {
 	const hash = createHash('sha256');
 	const files = globSync(['src/**/*', 'static/**/*', 'package-lock.json', 'vite.config.ts'])
@@ -28,7 +28,7 @@ export default defineConfig({
 			},
 
 			version: { name: appVersion() },
-			adapter: adapter({ fallback: '200.html' })
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	test: {

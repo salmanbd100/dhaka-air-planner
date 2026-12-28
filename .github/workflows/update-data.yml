@@ -1,19 +1,27 @@
-# Scheduled data refresh. Manual-only until scripts/update-data.ts exists (SPEC.md M2/M7).
-# When ready, add:   schedule:
-#                      - cron: "15 */3 * * *"
+# Scheduled data refresh. Cloudflare Pages deploys each data commit, and its free plan allows 500
+# builds a month: every 2 hours is about 360.
 name: Update air data
 on:
+  schedule:
+    # Off the hour, when GitHub is most likely to delay or drop scheduled jobs.
+    - cron: '23 */2 * * *'
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: update-data
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The branch tip, not the commit that was newest when a queued run was created.
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
       - run: npm ci
       - name: Run pipeline
@@ -28,4 +36,10 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add static/data
-          git diff --staged --quiet || git commit -m "chore: update air data" && git push
+          if git diff --staged --quiet; then
+            echo "No new data"
+            exit 0
+          fi
+          git commit -m "chore: update air data"
+          git pull --rebase
+          git push
