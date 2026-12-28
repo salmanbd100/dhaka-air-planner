@@ -85,7 +85,7 @@ Respect each API's terms and rate limits. Show attribution in the footer.
 ## 5. Architecture (no server needed)
 
 ```
-GitHub Actions cron (every 1-3 hours)
+GitHub Actions cron (every 2 hours)
    |-- fetch readings (provider)
    |-- validate + clean (drop nulls, outliers, dedupe)
    |-- compute: AQI, 24h/7d series, hour x weekday heatmap (30d)
@@ -169,7 +169,7 @@ Add a JSON schema (Zod) and validate in the pipeline before writing. If validati
 ## 10. Security and Cost
 
 - API keys (OpenAQ, Anthropic) live only in GitHub Actions secrets, never in the client bundle.
-- LLM cost is bounded: one call per run, max 8 runs/day, small max token limit.
+- LLM cost is bounded: one call per run, max 12 runs/day, small max token limit.
 - No user data collected. Do not add third-party trackers. Optional privacy-friendly analytics (e.g. Cloudflare Web Analytics, free).
 - Pin dependencies, enable Dependabot.
 
@@ -178,7 +178,7 @@ Add a JSON schema (Zod) and validate in the pipeline before writing. If validati
 ## 11. Deployment (free)
 
 1. Repo `dhaka-air-planner`. Add Actions secrets.
-2. Scheduled workflow `update-data.yml` with `cron: "15 */3 * * *"` and `workflow_dispatch` for manual runs.
+2. Scheduled workflow `update-data.yml` with `cron: "23 */2 * * *"` and `workflow_dispatch` for manual runs.
 3. Connect repo to Cloudflare Pages (build: `npm run build`, output: `build`).
 4. DNS: `CNAME air -> <project>.pages.dev`, then add `air.salmanrahman.com` as custom domain.
 5. Add link from the portfolio Projects section.

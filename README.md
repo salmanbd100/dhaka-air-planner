@@ -2,7 +2,7 @@
 
 A free, bilingual web app that shows Dhaka's air quality by hour and suggests the best times to go outside, with advice for different health profiles.
 
-> Status: bootstrapped. Feature work is tracked in [PROGRESS.md](./PROGRESS.md). Full requirements are in [SPEC.md](./SPEC.md).
+> Status: ready to deploy. Work is tracked in [PROGRESS.md](./PROGRESS.md). Full requirements are in [SPEC.md](./SPEC.md).
 
 ## Stack
 
@@ -29,7 +29,17 @@ npm run dev
 
 ## How it works
 
-A scheduled GitHub Actions job fetches readings, cleans them, computes AQI, trends and a 7x24 heatmap, generates short advice text, and writes JSON into `static/data/`. The site is fully static, so hosting costs nothing.
+Every 2 hours a GitHub Actions job fetches readings, cleans them, computes AQI, trends and a 7x24 heatmap, generates short advice text, and commits JSON to `static/data/`. Cloudflare Pages deploys each commit. The site is fully static, so hosting costs nothing.
+
+## Deployment
+
+1. Add `OPENAQ_API_KEY` and `ANTHROPIC_API_KEY` as Actions secrets. Without them the job uses Open-Meteo and skips the AI advice.
+2. In Cloudflare, create a Pages project from this repository: production branch `main`, build command `npm run build`, output directory `build`. The Node version comes from `.node-version`.
+3. Turn off preview deployments. The free plan has 500 builds a month and the data job uses about 360.
+4. In the project's custom domains, add `air.salmanrahman.com`. Cloudflare creates the DNS record if it manages the domain in the same account.
+5. Run the "Update air data" workflow by hand and check that its commit starts a Cloudflare build.
+
+If a scheduled run fails, the previous data stays in place and the page warns once it is over 6 hours old.
 
 ## Data and attribution
 

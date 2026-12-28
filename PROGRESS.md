@@ -22,11 +22,16 @@ Update this file at the end of every working session so a fresh Claude Code sess
   - [x] Generator, checks, job, fallback and page (tried end to end against a local mock API, 2026-12-28)
   - [x] Live run (2026-12-28): passed every check. The text lists many figures; the owner chose to keep that wording
   - [ ] Owner to review the Bangla it writes
-- [x] M6 PWA, offline and accessibility (design and plan in `docs/superpowers/`; local only until M7)
+- [x] M6 PWA, offline and accessibility (design and plan in `docs/superpowers/`; merged)
   - [x] Service worker, saved-copy notice, manifest, icons, keyboard and screen-reader fixes, Playwright offline test
   - [x] Lighthouse 13.9 on the local build (2026-12-28, Open-Meteo data): Performance 95, Accessibility 100, SEO 100, Best practices 96 (the only fault is the 404 for `advice.json`, which the first scheduled run creates)
   - [ ] Owner to review the new Bangla line (`savedCopy`)
   - [ ] Install on a real phone and rerun Lighthouse on the live site (after M7)
+- [ ] M7 Scheduled data and deployment (design and plan in `docs/superpowers/`; steps for the owner in README.md)
+  - [x] Cron every 2 hours, no overlapping runs, rebase before push, 404 page, pinned Node, Dependabot
+  - [ ] Owner: add the two Actions secrets, connect Cloudflare Pages, add the custom domain
+  - [ ] First manual run: check that the data commit starts a Cloudflare build. If not, call a Pages deploy hook from the workflow
+  - [ ] Add the link to the portfolio's Projects section
 
 ## Decisions
 
@@ -51,6 +56,8 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - An open page refreshes when resumed, every 10 minutes and on reconnect. A failed refresh shows the notice.
 - **The JSON format is a contract with older versions of the app.** A visitor can run the old version until their tabs close, so a breaking schema change (even a new `source` value) needs a new file name.
 - Lighthouse no longer has a PWA category (SPEC.md section 9); installability is checked in Chrome.
+- Data refreshes every 2 hours, not 3 (the owner's choice): readings can already be 3 hours old when collected, so 3-hour runs would reach the 6-hour warning. Hourly runs would exceed Cloudflare's 500 free builds a month.
+- Do not add `_headers` or `_redirects` to `static/`: SvelteKit lists them as app files, Pages does not serve them, and the service worker would then never install.
 
 ## Open questions
 
