@@ -16,6 +16,8 @@ Update this file at the end of every working session so a fresh Claude Code sess
   - [x] Trial run on Open-Meteo (2026-12-28)
   - [ ] Live run with OpenAQ: `scripts/update-data.ts` with `OPENAQ_API_KEY` set
 - [x] M3 UI: Now card, outdated banner, trend chart, heatmap, table views, attribution (checked in the browser at desktop and 375 px, on Open-Meteo data)
+- [x] M4 Profiles, rule-based advice and EN/BN toggle (design and plan in `docs/superpowers/`; checked in the browser, Bangla at 375 px)
+  - [ ] Owner to review the Bangla wording (`src/lib/i18n/bn.ts`)
 
 ## Decisions
 
@@ -28,7 +30,9 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - A source is skipped if it fails, is empty or is over 3 hours old.
 - AQI is computed from hourly PM2.5 with the 24-hour table, so the UI must call it indicative (M3).
 - The page fetches `/data/*.json` in the browser and validates it with the pipeline's schemas. ECharts loads on demand.
-- Text is English and the theme is light only; M4 adds the dictionaries.
+- The theme is light only.
+- Text lives in `src/lib/i18n/` (`bn` is typed against `en`). Language and profile are saved in `localStorage` as `dap-prefs`; the prerendered HTML is English.
+- Advice levels: the general profile takes care from Unhealthy and stays in from Very unhealthy; the other profiles move one category earlier. Charts keep the EPA categories.
 
 ## Open questions
 

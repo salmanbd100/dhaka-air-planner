@@ -1,93 +1,47 @@
 import type { AqiCategory } from './aqi';
 import type { HeatmapCell } from './heatmap';
+import { DICTIONARIES, formatDhaka, hourLabel, num, type Lang } from './i18n';
 import { heatmapSchema, latestSchema, seriesSchema, type AirData, type Series } from './schemas';
 
-// Colours are the EPA's AQI colours; label and symbol carry the same meaning without them.
-export const CATEGORY_INFO: Record<
-	AqiCategory,
-	{ label: string; symbol: string; colour: string; ink: string; advice: string }
-> = {
-	good: {
-		label: 'Good',
-		symbol: '●',
-		colour: '#00e400',
-		ink: '#000',
-		advice: 'A good time to be outside and to open the windows.'
-	},
-	moderate: {
-		label: 'Moderate',
-		symbol: '◐',
-		colour: '#ffff00',
-		ink: '#000',
-		advice: 'Fine for most people; if you are very sensitive, ease off long hard exercise.'
-	},
-	'unhealthy-sensitive': {
-		label: 'Unhealthy for sensitive groups',
-		symbol: '▲',
-		colour: '#ff7e00',
-		ink: '#000',
-		advice: 'Children, older people and anyone with asthma should cut back on time outdoors.'
-	},
-	unhealthy: {
-		label: 'Unhealthy',
-		symbol: '◆',
-		colour: '#ff0000',
-		ink: '#000',
-		advice: 'Limit exercise outdoors and consider a well-fitted mask.'
-	},
-	'very-unhealthy': {
-		label: 'Very unhealthy',
-		symbol: '■',
-		colour: '#8f3f97',
-		ink: '#fff',
-		advice: 'Avoid exercise outdoors, keep windows closed and wear a mask if you go out.'
-	},
-	hazardous: {
-		label: 'Hazardous',
-		symbol: '✖',
-		colour: '#7e0023',
-		ink: '#fff',
-		advice: 'Stay indoors if you can, with windows closed.'
-	}
+// Colours are the EPA's AQI colours; a symbol and the category name carry the same meaning.
+export const CATEGORY_INFO: Record<AqiCategory, { symbol: string; colour: string; ink: string }> = {
+	good: { symbol: '●', colour: '#00e400', ink: '#000' },
+	moderate: { symbol: '◐', colour: '#ffff00', ink: '#000' },
+	'unhealthy-sensitive': { symbol: '▲', colour: '#ff7e00', ink: '#000' },
+	unhealthy: { symbol: '◆', colour: '#ff0000', ink: '#000' },
+	'very-unhealthy': { symbol: '■', colour: '#8f3f97', ink: '#fff' },
+	hazardous: { symbol: '✖', colour: '#7e0023', ink: '#fff' }
 };
-
-export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-export const hourLabel = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
-
-const dhaka = new Intl.DateTimeFormat('en-GB', {
-	timeZone: 'Asia/Dhaka',
-	weekday: 'short',
-	day: 'numeric',
-	month: 'short',
-	hour: '2-digit',
-	minute: '2-digit',
-	hourCycle: 'h23'
-});
-
-export function formatDhaka(ts: string): string {
-	const part = Object.fromEntries(dhaka.formatToParts(new Date(ts)).map((p) => [p.type, p.value]));
-	return `${part.weekday} ${part.day} ${part.month}, ${part.hour}:${part.minute}`;
-}
 
 // SPEC.md section 9.
 export const isStale = (updatedAt: string, now = new Date()) =>
 	now.getTime() - Date.parse(updatedAt) > 6 * 60 * 60 * 1000;
 
-export function seriesSummary(points: Series['h24']): string {
+export function seriesSummary(points: Series['h24'], lang: Lang): string {
 	const sorted = [...points].sort((a, b) => a.pm25 - b.pm25);
-	const say = (p: Series['h24'][number]) => `${p.pm25} µg/m³ (${formatDhaka(p.ts)})`;
-	return `PM2.5 ranged from ${say(sorted[0])} to ${say(sorted[sorted.length - 1])}.`;
+	const low = sorted[0];
+	const high = sorted[sorted.length - 1];
+	return DICTIONARIES[lang].trendSummary(
+		num(lang, low.pm25),
+		formatDhaka(lang, low.ts),
+		num(lang, high.pm25),
+		formatDhaka(lang, high.ts)
+	);
 }
 
-export function heatmapSummary(cells: HeatmapCell[][]): string {
+export function heatmapSummary(cells: HeatmapCell[][], lang: Lang): string {
+	const t = DICTIONARIES[lang];
 	const slots = cells
 		.flatMap((hours, day) => hours.map(({ pm25 }, hour) => ({ day, hour, pm25 })))
 		.filter((s): s is { day: number; hour: number; pm25: number } => s.pm25 !== null)
 		.sort((a, b) => a.pm25 - b.pm25);
-	if (!slots.length) return 'Not enough history yet to compare hours.';
-	const say = (s: (typeof slots)[number]) =>
-		`on ${DAYS[s.day]} at ${hourLabel(s.hour)} (${s.pm25} µg/m³)`;
-	return `Usually cleanest ${say(slots[0])} and most polluted ${say(slots[slots.length - 1])}.`;
+	if (!slots.length) return t.noHistory;
+	const say = (s: (typeof slots)[number]) => ({
+		day: t.days[s.day],
+		hour: hourLabel(lang, s.hour),
+		value: num(lang, s.pm25)
+	});
+	return t.heatmapSummary(say(slots[0]), say(slots[slots.length - 1]));
 }
 
 export async function loadData(fetchFn: typeof fetch = fetch): Promise<AirData> {
