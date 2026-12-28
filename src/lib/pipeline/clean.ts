@@ -15,16 +15,30 @@ export function cleanReadings(readings: Reading[]): Reading[] {
 	return [...unique.values()];
 }
 
-/** One city value per hour: the median station, for hours with at least `minStations`. */
+// Stations report late, and the first few to arrive can be far from the city's median.
+const MIN_REPORTED = 0.5;
+const USUAL_HOURS = 24;
+
+const medianOf = (values: number[]) => {
+	const sorted = values.toSorted((a, b) => a - b);
+	const mid = sorted.length >> 1;
+	return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+/**
+ * One city value per hour: the median station, for hours with at least `minStations`. The newest
+ * hours are left out until half the usual number of stations has reported.
+ */
 export function hourlyMedian(readings: Reading[], minStations: number): HourPoint[] {
 	const hours = Map.groupBy(readings, (r) => r.ts);
-	return [...hours]
+	const enough = [...hours]
 		.filter(([, rows]) => rows.length >= minStations)
-		.map(([ts, rows]) => {
-			const values = rows.map((r) => r.pm25).sort((a, b) => a - b);
-			const mid = values.length >> 1;
-			const median = values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
-			return { ts, pm25: Math.round(median * 10) / 10 };
-		})
-		.sort((a, b) => a.ts.localeCompare(b.ts));
+		.sort(([a], [b]) => a.localeCompare(b));
+
+	const usual = medianOf(enough.slice(-USUAL_HOURS).map(([, rows]) => rows.length));
+	const complete = enough.findLastIndex(([, rows]) => rows.length >= usual * MIN_REPORTED);
+	return enough.slice(0, complete + 1).map(([ts, rows]) => ({
+		ts,
+		pm25: Math.round(medianOf(rows.map((r) => r.pm25)) * 10) / 10
+	}));
 }
