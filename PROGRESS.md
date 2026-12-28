@@ -15,6 +15,7 @@ Update this file at the end of every working session so a fresh Claude Code sess
   - [x] AQI (EPA May 2026 table), cleaning, median, series, heatmap, Zod schemas, source fallback
   - [x] Trial run on Open-Meteo (2026-12-28)
   - [ ] Live run with OpenAQ: `scripts/update-data.ts` with `OPENAQ_API_KEY` set
+- [x] M3 UI: Now card, outdated banner, trend chart, heatmap, table views, attribution (checked in the browser at desktop and 375 px, on Open-Meteo data)
 
 ## Decisions
 
@@ -26,7 +27,11 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - Readings use UTC timestamps; the heatmap is in Dhaka time, day 0 is Sunday, and a cell needs 2 samples.
 - A source is skipped if it fails, is empty or is over 3 hours old.
 - AQI is computed from hourly PM2.5 with the 24-hour table, so the UI must call it indicative (M3).
+- The page fetches `/data/*.json` in the browser and validates it with the pipeline's schemas. ECharts loads on demand.
+- Text is English and the theme is light only; M4 adds the dictionaries.
 
 ## Open questions
 
 - Are the AirGradient values in OpenAQ humidity-corrected, and should the pipeline correct them?
+- Should the heatmap use a finer scale? By AQI category most Dhaka winter cells are the same red.
+- CC BY 4.0 may need each station owner named, not only OpenAQ.

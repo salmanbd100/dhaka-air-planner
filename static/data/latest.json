@@ -1,1 +1,1 @@
-{ "updatedAt": null, "station": "Dhaka", "pm25": null, "aqi": null, "category": null, "source": null }
+{"updatedAt":"2026-12-28T09:00:00.000Z","station":"Dhaka","pm25":83.8,"aqi":171,"category":"unhealthy","source":"Open-Meteo"}
