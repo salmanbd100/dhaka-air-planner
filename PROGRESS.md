@@ -32,6 +32,10 @@ Update this file at the end of every working session so a fresh Claude Code sess
   - [ ] Owner: add the two Actions secrets, connect Cloudflare Pages, add the custom domain
   - [ ] First manual run: check that the data commit starts a Cloudflare build. If not, call a Pages deploy hook from the workflow
   - [ ] Add the link to the portfolio's Projects section
+- [ ] M8 Share card (design and plan in `docs/superpowers/`; release after the M7 domain step, because the card and the link tags print the live address)
+  - [x] Share or save today's reading as an image, in both languages; fixed link preview (tested in Chrome, every category checked by eye, 2026-12-28)
+  - [ ] Owner to review the new Bangla lines (`shareImage`, `saveImage`, `shareGeneral`, `shareFailed`)
+  - [ ] On the live site: the share menu on a real phone, and a pasted link on Facebook and LinkedIn
 
 ## Decisions
 
@@ -58,6 +62,8 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - Lighthouse no longer has a PWA category (SPEC.md section 9); installability is checked in Chrome.
 - Data refreshes every 2 hours, not 3 (the owner's choice): readings can already be 3 hours old when collected, so 3-hour runs would reach the 6-hour warning. Hourly runs would exceed Cloudflare's 500 free builds a month.
 - Do not add `_headers` or `_redirects` to `static/`: SvelteKit lists them as app files, Pages does not serve them, and the service worker would then never install.
+- The share card always uses the General advice, so a post does not reveal a health condition. It is not offered for a reading over 6 hours old.
+- The link preview has no reading, because social sites keep their own copy. After changing the name, tagline or colours, run `npx tsx scripts/make-preview.ts`. The service worker leaves the image out.
 
 ## Open questions
 

@@ -58,6 +58,10 @@ export const bn: Dictionary = {
 		}
 	},
 	aiLabel: 'এই তথ্য থেকে এআই দিয়ে লেখা।',
+	shareImage: 'ছবি শেয়ার করুন',
+	saveImage: 'ছবি সেভ করুন',
+	shareGeneral: 'ছবিতে আপনার বেছে নেওয়া ধরন নয়, সাধারণ পরামর্শ দেখানো হয়।',
+	shareFailed: 'ছবিটি শেয়ার করা যায়নি। আবার চেষ্টা করুন।',
 	latest: 'সর্বশেষ পরিমাপ',
 	dhakaTime: 'ঢাকার সময়',
 	fullStop: '।',

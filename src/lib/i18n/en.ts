@@ -56,6 +56,10 @@ export const en = {
 		}
 	},
 	aiLabel: 'Written by AI from this data.',
+	shareImage: 'Share image',
+	saveImage: 'Save image',
+	shareGeneral: 'The image shows the General advice, not your selected profile.',
+	shareFailed: 'Could not share the image. Please try again.',
 	latest: 'Latest reading',
 	dhakaTime: 'Dhaka time',
 	fullStop: '.',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { LEVEL_SYMBOLS, levelFor, type Profile } from '../advice';
 	import { DICTIONARIES, formatDhaka, num, type Lang } from '../i18n';
 	import type { Latest } from '../schemas';
@@ -8,8 +9,15 @@
 		latest,
 		lang,
 		profile,
-		summary
-	}: { latest: Latest; lang: Lang; profile: Profile; summary?: string } = $props();
+		summary,
+		children
+	}: {
+		latest: Latest;
+		lang: Lang;
+		profile: Profile;
+		summary?: string;
+		children?: Snippet;
+	} = $props();
 	const t = $derived(DICTIONARIES[lang]);
 	const info = $derived(CATEGORY_INFO[latest.category]);
 	const level = $derived(levelFor(latest.category, profile));
@@ -45,4 +53,5 @@
 		{latest.source === 'OpenAQ' ? t.sourceOpenAq : t.sourceOpenMeteo}
 		{t.indicative}
 	</p>
+	{@render children?.()}
 </section>

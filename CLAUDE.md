@@ -13,7 +13,7 @@ SvelteKit 3 + Svelte 5 (runes mode), TypeScript, Tailwind CSS v4, Apache ECharts
 - `npm run check` svelte-check + TypeScript
 - `npm run lint` / `npm run format` (Prettier + ESLint)
 - `npm run build` static build into `build/`
-- `npm run test:e2e` offline test in the installed Chrome (Playwright); needs a build first
+- `npm run test:e2e` browser tests in the installed Chrome (Playwright); needs a build first
 
 ## Layout
 
