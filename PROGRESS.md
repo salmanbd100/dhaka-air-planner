@@ -11,13 +11,17 @@ Update this file at the end of every working session so a fresh Claude Code sess
   - [x] OpenAQ v3 probe (2026-12-28): 60 PM2.5 locations within 25 km, about 40 reporting today
   - [x] Primary source chosen: OpenAQ
   - [x] Fixtures captured (`scripts/capture-openaq.ts`), OpenAQ provider and tests
-- [ ] M2 Pipeline (code and tests done; awaiting a live OpenAQ run)
+- [x] M2 Pipeline
   - [x] AQI (EPA May 2026 table), cleaning, median, series, heatmap, Zod schemas, source fallback
   - [x] Trial run on Open-Meteo (2026-12-28)
-  - [ ] Live run with OpenAQ: `scripts/update-data.ts` with `OPENAQ_API_KEY` set
+  - [x] Live run with OpenAQ (2026-12-28): 720 hours, current to the last few hours
 - [x] M3 UI: Now card, outdated banner, trend chart, heatmap, table views, attribution (checked in the browser at desktop and 375 px, on Open-Meteo data)
 - [x] M4 Profiles, rule-based advice and EN/BN toggle (design and plan in `docs/superpowers/`; checked in the browser, Bangla at 375 px)
   - [ ] Owner to review the Bangla wording (`src/lib/i18n/bn.ts`)
+- [ ] M5 AI advice (done; awaiting the owner's Bangla review)
+  - [x] Generator, checks, job, fallback and page (tried end to end against a local mock API, 2026-12-28)
+  - [x] Live run (2026-12-28): passed every check. The text lists many figures; the owner chose to keep that wording
+  - [ ] Owner to review the Bangla it writes
 
 ## Decisions
 
@@ -33,6 +37,9 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - The theme is light only.
 - Text lives in `src/lib/i18n/` (`bn` is typed against `en`). Language and profile are saved in `localStorage` as `dap-prefs`; the prerendered HTML is English.
 - Advice levels: the general profile takes care from Unhealthy and stays in from Very unhealthy; the other profiles move one category earlier. Charts keep the EPA categories.
+- AI advice uses Claude Haiku 5.5 (the owner's choice, on cost): one call per run, none if the saved advice already describes the reading. The model is `ADVICE_MODEL` in `src/lib/pipeline/advice.ts`.
+- The rule-based verdict and line always show; the AI paragraph is an extra below them. It is rejected if it has a number that was not in its input, the wrong language or medical wording.
+- `advice.json` records its reading and the page hides it for any other. If only the advice fails, the workflow commits the new air data and still fails. This replaces "keep the previous files" (SPEC.md section 8) for advice.
 
 ## Open questions
 

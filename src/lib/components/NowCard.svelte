@@ -2,16 +2,17 @@
 	import { LEVEL_SYMBOLS, levelFor, type Profile } from '../advice';
 	import { DICTIONARIES, formatDhaka, num, type Lang } from '../i18n';
 	import type { Latest } from '../schemas';
-	import { CATEGORY_INFO } from '../view';
+	import { CATEGORY_INFO, verdictFor } from '../view';
 
-	let { latest, lang, profile }: { latest: Latest; lang: Lang; profile: Profile } = $props();
+	let {
+		latest,
+		lang,
+		profile,
+		summary
+	}: { latest: Latest; lang: Lang; profile: Profile; summary?: string } = $props();
 	const t = $derived(DICTIONARIES[lang]);
 	const info = $derived(CATEGORY_INFO[latest.category]);
 	const level = $derived(levelFor(latest.category, profile));
-	// Outdoor workers often cannot stay in, so their top level asks for protection instead.
-	const verdict = $derived(
-		profile === 'outdoor' && level === 'stay' ? t.outdoorStay : t.levels[level]
-	);
 </script>
 
 <section aria-labelledby="now" class="rounded-xl border border-zinc-200 p-5">
@@ -30,9 +31,13 @@
 	<div aria-live="polite">
 		<p class="mt-3 text-xl font-semibold">
 			<span aria-hidden="true">{LEVEL_SYMBOLS[level]}</span>
-			{verdict}
+			{verdictFor(latest.category, profile, lang)}
 		</p>
 		<p class="mt-1">{t.advice[profile][latest.category]}</p>
+		{#if summary}
+			<p class="mt-3">{summary}</p>
+			<p class="mt-1 text-sm text-zinc-600">{t.aiLabel}</p>
+		{/if}
 	</div>
 	<p class="mt-3 text-sm text-zinc-600">
 		{formatDhaka(lang, latest.updatedAt)}

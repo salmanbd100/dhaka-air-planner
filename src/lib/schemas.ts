@@ -29,8 +29,23 @@ export const heatmapSchema = z.object({
 		.length(7)
 });
 
+const paragraph = z.string().trim().min(1).max(600);
+const paragraphs = z.object({
+	general: paragraph,
+	child: paragraph,
+	asthma: paragraph,
+	outdoor: paragraph
+});
+export const adviceTextSchema = z.object({ en: paragraphs, bn: paragraphs });
+export const adviceSchema = adviceTextSchema.extend({
+	reading: latestSchema.pick({ updatedAt: true, pm25: true, source: true }),
+	generatedAt: z.iso.datetime()
+});
+
 export type DataSource = z.infer<typeof source>;
 export type Latest = z.infer<typeof latestSchema>;
 export type Series = z.infer<typeof seriesSchema>;
 export type Heatmap = z.infer<typeof heatmapSchema>;
+export type AdviceText = z.infer<typeof adviceTextSchema>;
+export type Advice = z.infer<typeof adviceSchema>;
 export type AirData = { latest: Latest; series: Series; heatmap: Heatmap };

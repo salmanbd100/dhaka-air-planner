@@ -57,6 +57,7 @@ export const bn: Dictionary = {
 			hazardous: 'সম্ভব হলে বাইরের কাজ পিছিয়ে দিন; না হলে মাস্ক পরে অল্প সময় কাজ করুন।'
 		}
 	},
+	aiLabel: 'এই তথ্য থেকে এআই দিয়ে লেখা।',
 	latest: 'সর্বশেষ পরিমাপ',
 	dhakaTime: 'ঢাকার সময়',
 	fullStop: '।',

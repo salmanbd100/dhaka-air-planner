@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { AQI_CATEGORIES } from './aqi';
 import { buildData } from './pipeline/build';
-import { CATEGORY_INFO, heatmapSummary, isStale, loadData, seriesSummary } from './view';
+import {
+	CATEGORY_INFO,
+	heatmapSummary,
+	isStale,
+	loadAdvice,
+	loadData,
+	seriesSummary,
+	verdictFor
+} from './view';
 
 const data = buildData(
 	[
@@ -79,5 +87,36 @@ describe('loadData', () => {
 		['is the empty placeholder', { updatedAt: null, pm25: null }]
 	])('rejects when a file %s', async (_, latest) => {
 		await expect(loadData(fetchFrom({ ...files, '/data/latest.json': latest }))).rejects.toThrow();
+	});
+});
+
+describe('verdictFor', () => {
+	it('asks outdoor workers to protect themselves where others stay in', () => {
+		expect(verdictFor('unhealthy', 'child', 'en')).toBe('Stay in');
+		expect(verdictFor('unhealthy', 'outdoor', 'en')).toBe('Protect yourself');
+		expect(verdictFor('good', 'outdoor', 'en')).toBe('OK to go out');
+	});
+});
+
+describe('loadAdvice', () => {
+	const each = { general: 'a', child: 'b', asthma: 'c', outdoor: 'd' };
+	const { updatedAt, pm25, source } = data.latest;
+	const advice = {
+		en: each,
+		bn: each,
+		reading: { updatedAt, pm25, source },
+		generatedAt: updatedAt
+	};
+	const serve = (body: string, status = 200) =>
+		(() => Promise.resolve(new Response(body, { status }))) as typeof fetch;
+
+	it('returns valid advice', async () => {
+		expect(await loadAdvice(serve(JSON.stringify(advice)))).toEqual(advice);
+	});
+
+	it('returns nothing when the file is missing or malformed', async () => {
+		expect(await loadAdvice(serve('', 404))).toBeUndefined();
+		expect(await loadAdvice(serve('<html>'))).toBeUndefined();
+		expect(await loadAdvice(serve('{}'))).toBeUndefined();
 	});
 });

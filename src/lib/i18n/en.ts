@@ -55,6 +55,7 @@ export const en = {
 			hazardous: 'Postpone outdoor work if you can; otherwise wear a mask and keep it short.'
 		}
 	},
+	aiLabel: 'Written by AI from this data.',
 	latest: 'Latest reading',
 	dhakaTime: 'Dhaka time',
 	fullStop: '.',
