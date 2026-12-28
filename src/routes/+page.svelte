@@ -5,8 +5,10 @@
 	import TrendChart from '../lib/components/TrendChart.svelte';
 	import LangToggle from '../lib/components/LangToggle.svelte';
 	import ProfilePicker from '../lib/components/ProfilePicker.svelte';
+	import ShareButton from '../lib/components/ShareButton.svelte';
 	import { describes, type Profile } from '../lib/advice';
 	import { DICTIONARIES, type Lang } from '../lib/i18n';
+	import { PREVIEW_PATH, SITE_URL } from '../lib/site';
 	import { loadPrefs, savePrefs, type Prefs } from '../lib/prefs';
 	import type { Advice, AirData } from '../lib/schemas';
 	import { isStale, loadAdvice, loadData } from '../lib/view';
@@ -29,6 +31,8 @@
 	const summary = $derived(
 		data && advice && describes(advice, data.latest) ? advice[lang][prefs.profile] : undefined
 	);
+
+	const stale = $derived(!!data && isStale(data.latest.updatedAt, now));
 
 	const status = $derived(data ? (saved ? t.savedCopy : '') : failed ? t.unavailable : t.loading);
 
@@ -80,6 +84,16 @@
 <svelte:head>
 	<title>{t.title}</title>
 	<meta name="description" content={t.description} />
+	<!-- Social sites read the prerendered page, so these stay in English. -->
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="{SITE_URL}/" />
+	<meta property="og:title" content={DICTIONARIES.en.title} />
+	<meta property="og:description" content={DICTIONARIES.en.description} />
+	<meta property="og:image" content="{SITE_URL}{PREVIEW_PATH}" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{DICTIONARIES.en.title}. {DICTIONARIES.en.tagline}" />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <svelte:window ononline={refresh} />
@@ -105,12 +119,21 @@
 	<!-- Holds the space while loading, so the footer does not jump when the data arrives. -->
 	<div class={['flex flex-col gap-8', !data && !failed && 'min-h-screen']}>
 		{#if data}
-			{#if isStale(data.latest.updatedAt, now)}
+			{#if stale}
 				<p role="alert" class="rounded-md border border-amber-500 bg-amber-50 p-3">
 					⚠ {t.outdated}
 				</p>
 			{/if}
-			<NowCard latest={data.latest} {lang} profile={prefs.profile} {summary} />
+			<NowCard latest={data.latest} {lang} profile={prefs.profile} {summary}>
+				{#if !stale}
+					<ShareButton
+						latest={data.latest}
+						{lang}
+						profile={prefs.profile}
+						onstale={() => (now = new Date())}
+					/>
+				{/if}
+			</NowCard>
 			<TrendChart series={data.series} {lang} />
 			<HeatmapChart heatmap={data.heatmap} {lang} />
 		{/if}

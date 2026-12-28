@@ -2,6 +2,7 @@ import { version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { self } from '$app/service-worker';
 import { networkFirst, storeApp } from '../lib/offline';
+import { PREVIEW_PATH } from '../lib/site';
 
 const APP = `app-${version}`;
 // Kept across versions, so an update never loses the last reading.
@@ -11,7 +12,8 @@ const paths = [...immutable, ...assets, ...prerendered].map(
 	({ path }) => new URL(path, self.location.origin).pathname
 );
 const isData = (path: string) => path.startsWith('/data/');
-const appPaths = paths.filter((path) => !isData(path));
+// Only social sites ask for the preview image, so visitors do not store it.
+const appPaths = paths.filter((path) => !isData(path) && path !== PREVIEW_PATH);
 
 self.addEventListener('install', (event) => {
 	const saveApp = async () => storeApp(appPaths, version, await caches.open(APP));

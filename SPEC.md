@@ -213,6 +213,7 @@ dhaka-air-planner/
 | M5  | AI advice generation in cron + validation fallback               | 2h   |
 | M6  | PWA, offline, accessibility pass, Lighthouse                     | 3h   |
 | M7  | Actions cron, deploy, subdomain                                  | 2h   |
+| M8  | Share card and link preview                                      | 3h   |
 
 ---
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bn } from './bn';
 import { en } from './en';
-import { formatDhaka, hourLabel, num } from './index';
+import { formatDhaka, formatDhakaYear, hourLabel, num } from './index';
 
 // Names and units that stay in Latin script.
 const KEPT = /OpenAQ|Open-Meteo|AirGradient|CAMS|CC BY|US Public Domain|US EPA|PM2\.5|µg\/m³|AQI/g;
@@ -62,6 +62,19 @@ describe('formatDhaka', () => {
 
 		expect(text).toContain('২৯');
 		expect(text).toContain('০০:৩০');
+		expect(text).not.toMatch(/[A-Za-z0-9]/);
+	});
+});
+
+describe('formatDhakaYear', () => {
+	it('adds the year, using the Dhaka date', () => {
+		expect(formatDhakaYear('en', '2026-12-31T18:30:00Z')).toBe('Fri 1 Jan 2027, 00:30');
+	});
+
+	it('writes the whole date in Bangla', () => {
+		const text = formatDhakaYear('bn', '2026-12-31T18:30:00Z');
+
+		expect(text).toContain('২০২৭');
 		expect(text).not.toMatch(/[A-Za-z0-9]/);
 	});
 });

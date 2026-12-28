@@ -25,6 +25,7 @@ const dhaka = byLang(
 			timeZone: 'Asia/Dhaka',
 			weekday: 'short',
 			day: 'numeric',
+			year: 'numeric',
 			month: 'short',
 			hour: '2-digit',
 			minute: '2-digit',
@@ -36,9 +37,16 @@ export const num = (lang: Lang, value: number) => numbers[lang].format(value);
 export const hourLabel = (lang: Lang, hour: number) =>
 	`${twoDigits[lang].format(hour)}:${twoDigits[lang].format(0)}`;
 
+const dhakaParts = (lang: Lang, ts: string) =>
+	Object.fromEntries(dhaka[lang].formatToParts(new Date(ts)).map((p) => [p.type, p.value]));
+
 export function formatDhaka(lang: Lang, ts: string): string {
-	const part = Object.fromEntries(
-		dhaka[lang].formatToParts(new Date(ts)).map((p) => [p.type, p.value])
-	);
+	const part = dhakaParts(lang, ts);
 	return `${part.weekday} ${part.day} ${part.month}, ${part.hour}:${part.minute}`;
+}
+
+/** For text that outlives the page, such as a shared image. */
+export function formatDhakaYear(lang: Lang, ts: string): string {
+	const part = dhakaParts(lang, ts);
+	return `${part.weekday} ${part.day} ${part.month} ${part.year}, ${part.hour}:${part.minute}`;
 }
