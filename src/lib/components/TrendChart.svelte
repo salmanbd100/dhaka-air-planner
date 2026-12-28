@@ -31,6 +31,8 @@
 			{/each}
 			<button
 				type="button"
+				id="trend-view"
+				aria-labelledby="trend-view trend"
 				class="rounded-md border px-3 py-1"
 				onclick={() => (asTable = !asTable)}
 			>
@@ -40,10 +42,15 @@
 	</div>
 	<p class="my-2 text-sm text-zinc-600">{summary}</p>
 	{#if asTable}
-		<div class="max-h-72 overflow-auto">
-			<table class="w-full text-left text-sm">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need focus to scroll it) -->
+		<div role="group" aria-labelledby="trend" tabindex="0" class="max-h-72 overflow-auto">
+			<table class="w-full text-left text-sm [&_:is(td,th)]:pr-3">
 				<thead>
-					<tr><th>{t.dhakaTime}</th><th>PM2.5 (µg/m³)</th><th>AQI</th><th>{t.category}</th></tr>
+					<tr>
+						<th scope="col">{t.dhakaTime}</th><th scope="col">PM2.5 (µg/m³)</th><th scope="col">
+							AQI
+						</th><th scope="col">{t.category}</th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each points as p (p.ts)}

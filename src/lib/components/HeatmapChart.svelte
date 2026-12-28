@@ -18,6 +18,8 @@
 		<h2 id="best" class="text-lg font-semibold">{t.bestTime}</h2>
 		<button
 			type="button"
+			id="best-view"
+			aria-labelledby="best-view best"
 			class="rounded-md border px-3 py-1 text-sm"
 			onclick={() => (asTable = !asTable)}
 		>
@@ -29,18 +31,19 @@
 		{summary}
 	</p>
 	{#if asTable}
-		<div class="max-h-96 overflow-auto">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users need focus to scroll it) -->
+		<div role="group" aria-labelledby="best" tabindex="0" class="max-h-96 overflow-auto">
 			<table class="text-right text-sm">
 				<thead>
 					<tr>
-						<th class="pr-3 text-left">{t.hour}</th>
-						{#each t.daysShort as day (day)}<th class="px-2">{day}</th>{/each}
+						<th scope="col" class="pr-3 text-left">{t.hour}</th>
+						{#each t.daysShort as day (day)}<th scope="col" class="px-2">{day}</th>{/each}
 					</tr>
 				</thead>
 				<tbody>
 					{#each { length: 24 }, hour (hour)}
 						<tr class="border-t border-zinc-100">
-							<th class="pr-3 text-left font-normal">{hourLabel(lang, hour)}</th>
+							<th scope="row" class="pr-3 text-left font-normal">{hourLabel(lang, hour)}</th>
 							{#each heatmap.cells as day, i (i)}
 								{const value = $derived(day[hour].pm25)}
 								<td class="px-2">{value === null ? t.noData : num(lang, value)}</td>

@@ -2,6 +2,7 @@ import { levelFor, type Profile } from './advice';
 import type { AqiCategory } from './aqi';
 import type { HeatmapCell } from './heatmap';
 import { DICTIONARIES, formatDhaka, hourLabel, num, type Lang } from './i18n';
+import { SAVED_HEADER } from './offline';
 import {
 	adviceSchema,
 	heatmapSchema,
@@ -60,17 +61,24 @@ export function heatmapSummary(cells: HeatmapCell[][], lang: Lang): string {
 	return t.heatmapSummary(say(slots[0]), say(slots[slots.length - 1]));
 }
 
-export async function loadData(fetchFn: typeof fetch = fetch): Promise<AirData> {
+export async function loadData(
+	fetchFn: typeof fetch = fetch
+): Promise<{ data: AirData; saved: boolean }> {
+	let saved = false;
 	const get = async (name: string): Promise<unknown> => {
 		const res = await fetchFn(`/data/${name}.json`);
 		if (!res.ok) throw new Error(`Could not load ${name}: ${res.status}`);
+		if (res.headers.has(SAVED_HEADER)) saved = true;
 		return res.json();
 	};
 	const [latest, series, heatmap] = await Promise.all(['latest', 'series', 'heatmap'].map(get));
 	return {
-		latest: latestSchema.parse(latest),
-		series: seriesSchema.parse(series),
-		heatmap: heatmapSchema.parse(heatmap)
+		data: {
+			latest: latestSchema.parse(latest),
+			series: seriesSchema.parse(series),
+			heatmap: heatmapSchema.parse(heatmap)
+		},
+		saved
 	};
 }
 

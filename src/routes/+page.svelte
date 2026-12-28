@@ -11,9 +11,15 @@
 	import type { Advice, AirData } from '../lib/schemas';
 	import { isStale, loadAdvice, loadData } from '../lib/view';
 
+	const REFRESH_MS = 10 * 60 * 1000;
+
 	let data = $state.raw<AirData>();
 	let advice = $state.raw<Advice>();
 	let failed = $state(false);
+	let saved = $state(false);
+	let now = $state.raw(new Date());
+	let refreshedAt = 0;
+	let lastRun = 0;
 	let prefs = $state.raw<Prefs>({ lang: 'en', profile: 'general' });
 	// Derived so that a profile change does not reach the charts and rebuild them.
 	const lang = $derived(prefs.lang);
@@ -24,6 +30,8 @@
 		data && advice && describes(advice, data.latest) ? advice[lang][prefs.profile] : undefined
 	);
 
+	const status = $derived(data ? (saved ? t.savedCopy : '') : failed ? t.unavailable : t.loading);
+
 	function choose(change: Partial<Prefs>) {
 		prefs = { ...prefs, ...change };
 		savePrefs(() => localStorage, prefs);
@@ -33,16 +41,39 @@
 		document.documentElement.lang = lang;
 	});
 
-	// Fetched in the browser: loading at prerender time would freeze the data into the build.
-	onMount(async () => {
-		prefs = loadPrefs(() => localStorage, navigator.language);
+	async function refresh() {
+		const run = ++lastRun;
+		now = new Date();
+		refreshedAt = now.getTime();
 		const adviceLoaded = loadAdvice();
 		try {
-			data = await loadData();
-			advice = await adviceLoaded;
+			const loaded = await loadData();
+			if (run !== lastRun) return;
+			({ data, saved } = loaded);
+			failed = false;
+			const newAdvice = await adviceLoaded;
+			if (run === lastRun) advice = newAdvice;
 		} catch {
+			if (run !== lastRun) return;
 			failed = true;
+			// Whatever is on the page is now an earlier copy, wherever it came from.
+			saved = true;
 		}
+	}
+
+	// An installed app is resumed far more often than it is reloaded.
+	function wake() {
+		if (document.hidden) return;
+		now = new Date();
+		if (saved || failed || now.getTime() - refreshedAt > REFRESH_MS) void refresh();
+	}
+
+	// Fetched in the browser: loading at prerender time would freeze the data into the build.
+	onMount(() => {
+		prefs = loadPrefs(() => localStorage, navigator.language);
+		void refresh();
+		const timer = setInterval(wake, REFRESH_MS);
+		return () => clearInterval(timer);
 	});
 </script>
 
@@ -50,6 +81,9 @@
 	<title>{t.title}</title>
 	<meta name="description" content={t.description} />
 </svelte:head>
+
+<svelte:window ononline={refresh} />
+<svelte:document onvisibilitychange={wake} />
 
 <main class="mx-auto flex max-w-2xl flex-col gap-8 p-4 sm:p-8">
 	<header class="flex flex-col gap-4">
@@ -65,20 +99,22 @@
 		/>
 	</header>
 
-	{#if data}
-		{#if isStale(data.latest.updatedAt)}
-			<p role="alert" class="rounded-md border border-amber-500 bg-amber-50 p-3">
-				⚠ {t.outdated}
-			</p>
+	<!-- Always in the page, because screen readers only announce changes to a region they know. -->
+	<p role="status" class="empty:absolute">{status}</p>
+
+	<!-- Holds the space while loading, so the footer does not jump when the data arrives. -->
+	<div class={['flex flex-col gap-8', !data && !failed && 'min-h-screen']}>
+		{#if data}
+			{#if isStale(data.latest.updatedAt, now)}
+				<p role="alert" class="rounded-md border border-amber-500 bg-amber-50 p-3">
+					⚠ {t.outdated}
+				</p>
+			{/if}
+			<NowCard latest={data.latest} {lang} profile={prefs.profile} {summary} />
+			<TrendChart series={data.series} {lang} />
+			<HeatmapChart heatmap={data.heatmap} {lang} />
 		{/if}
-		<NowCard latest={data.latest} {lang} profile={prefs.profile} {summary} />
-		<TrendChart series={data.series} {lang} />
-		<HeatmapChart heatmap={data.heatmap} {lang} />
-	{:else if failed}
-		<p role="alert">{t.unavailable}</p>
-	{:else}
-		<p>{t.loading}</p>
-	{/if}
+	</div>
 
 	<footer class="border-t border-zinc-200 pt-4 text-sm text-zinc-600">
 		<p><strong>{t.disclaimer}</strong></p>

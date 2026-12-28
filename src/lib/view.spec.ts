@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AQI_CATEGORIES } from './aqi';
 import { buildData } from './pipeline/build';
+import { SAVED_HEADER } from './offline';
 import {
 	CATEGORY_INFO,
 	heatmapSummary,
@@ -79,7 +80,17 @@ describe('loadData', () => {
 	};
 
 	it('loads and validates the three files', async () => {
-		await expect(loadData(fetchFrom(files))).resolves.toEqual(data);
+		await expect(loadData(fetchFrom(files))).resolves.toEqual({ data, saved: false });
+	});
+
+	it('reports when any file is a saved copy', async () => {
+		const fetchFn = async (input: RequestInfo | URL) => {
+			const response = await fetchFrom(files)(input);
+			if (input === '/data/series.json') response.headers.set(SAVED_HEADER, '1');
+			return response;
+		};
+
+		expect((await loadData(fetchFn)).saved).toBe(true);
 	});
 
 	it.each([
