@@ -1,0 +1,29 @@
+# Scheduled data refresh. Manual-only until scripts/update-data.ts exists (SPEC.md M2/M7).
+# When ready, add:   schedule:
+#                      - cron: "15 */3 * * *"
+name: Update air data
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run pipeline
+        run: npx tsx scripts/update-data.ts
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Commit data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add static/data
+          git diff --staged --quiet || git commit -m "chore: update air data" && git push
