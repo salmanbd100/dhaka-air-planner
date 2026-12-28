@@ -22,6 +22,11 @@ Update this file at the end of every working session so a fresh Claude Code sess
   - [x] Generator, checks, job, fallback and page (tried end to end against a local mock API, 2026-12-28)
   - [x] Live run (2026-12-28): passed every check. The text lists many figures; the owner chose to keep that wording
   - [ ] Owner to review the Bangla it writes
+- [x] M6 PWA, offline and accessibility (design and plan in `docs/superpowers/`; local only until M7)
+  - [x] Service worker, saved-copy notice, manifest, icons, keyboard and screen-reader fixes, Playwright offline test
+  - [x] Lighthouse 13.9 on the local build (2026-12-28, Open-Meteo data): Performance 95, Accessibility 100, SEO 100, Best practices 96 (the only fault is the 404 for `advice.json`, which the first scheduled run creates)
+  - [ ] Owner to review the new Bangla line (`savedCopy`)
+  - [ ] Install on a real phone and rerun Lighthouse on the live site (after M7)
 
 ## Decisions
 
@@ -40,6 +45,12 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - AI advice uses Claude Haiku 5.5 (the owner's choice, on cost): one call per run, none if the saved advice already describes the reading. The model is `ADVICE_MODEL` in `src/lib/pipeline/advice.ts`.
 - The rule-based verdict and line always show; the AI paragraph is an extra below them. It is rejected if it has a number that was not in its input, the wrong language or medical wording.
 - `advice.json` records its reading and the page hides it for any other. If only the advice fails, the workflow commits the new air data and still fails. This replaces "keep the previous files" (SPEC.md section 8) for advice.
+- The service worker serves the app from its saved copy and data from the network first (4 second limit). It asks with `no-cache`: Chrome's HTTP cache otherwise answers offline and old data looks fresh.
+- The app version is a hash that leaves out `static/data`, so data commits do not make visitors store the app again.
+- A worker installs only if every file is right: some hosts answer 200 with a page for a missing file, and a bad copy would break the site until the next release.
+- An open page refreshes when resumed, every 10 minutes and on reconnect. A failed refresh shows the notice.
+- **The JSON format is a contract with older versions of the app.** A visitor can run the old version until their tabs close, so a breaking schema change (even a new `source` value) needs a new file name.
+- Lighthouse no longer has a PWA category (SPEC.md section 9); installability is checked in Chrome.
 
 ## Open questions
 

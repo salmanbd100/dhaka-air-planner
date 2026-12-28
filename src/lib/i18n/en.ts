@@ -63,6 +63,7 @@ export const en = {
 	sourceOpenMeteo: 'A modelled estimate from Open-Meteo, not a measurement.',
 	indicative: 'AQI is indicative: it applies the US EPA 24-hour scale to one hour.',
 	outdated: 'Data may be outdated: the latest reading is more than 6 hours old.',
+	savedCopy: 'Could not get the latest data, so this is an earlier copy.',
 	unavailable: 'Air quality data is not available right now. Please try again later.',
 	loading: 'Loading air quality data…',
 	trend: 'Trend',

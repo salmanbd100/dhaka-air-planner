@@ -18,13 +18,14 @@ npm run dev
 
 ## Scripts
 
-| Command         | What it does                |
-| --------------- | --------------------------- |
-| `npm run dev`   | Start the dev server        |
-| `npm test`      | Run unit tests              |
-| `npm run check` | svelte-check and TypeScript |
-| `npm run lint`  | Prettier and ESLint         |
-| `npm run build` | Static build into `build/`  |
+| Command            | What it does                        |
+| ------------------ | ----------------------------------- |
+| `npm run dev`      | Start the dev server                |
+| `npm test`         | Run unit tests                      |
+| `npm run check`    | svelte-check and TypeScript         |
+| `npm run lint`     | Prettier and ESLint                 |
+| `npm run build`    | Static build into `build/`          |
+| `npm run test:e2e` | Offline test in Chrome; build first |
 
 ## How it works
 

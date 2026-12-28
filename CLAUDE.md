@@ -13,6 +13,7 @@ SvelteKit 3 + Svelte 5 (runes mode), TypeScript, Tailwind CSS v4, Apache ECharts
 - `npm run check` svelte-check + TypeScript
 - `npm run lint` / `npm run format` (Prettier + ESLint)
 - `npm run build` static build into `build/`
+- `npm run test:e2e` offline test in the installed Chrome (Playwright); needs a build first
 
 ## Layout
 
@@ -32,5 +33,5 @@ SvelteKit 3 + Svelte 5 (runes mode), TypeScript, Tailwind CSS v4, Apache ECharts
 - Colour is never the only signal. Charts need a text summary and a data-table fallback.
 - API keys only in GitHub Actions secrets or `.env`; never in the client bundle. Do not add trackers.
 - Advice is general guidance, never medical advice; keep the disclaimer visible.
-- Before finishing a milestone run: `npm run lint && npm run check && npm test && npm run build`.
+- Before finishing a milestone run: `npm run lint && npm run check && npm test && npm run build && npm run test:e2e`.
 - Update PROGRESS.md at the end of each session.
