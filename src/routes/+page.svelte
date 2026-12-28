@@ -5,18 +5,24 @@
 	import TrendChart from '../lib/components/TrendChart.svelte';
 	import LangToggle from '../lib/components/LangToggle.svelte';
 	import ProfilePicker from '../lib/components/ProfilePicker.svelte';
-	import type { Profile } from '../lib/advice';
+	import { describes, type Profile } from '../lib/advice';
 	import { DICTIONARIES, type Lang } from '../lib/i18n';
 	import { loadPrefs, savePrefs, type Prefs } from '../lib/prefs';
-	import type { AirData } from '../lib/schemas';
-	import { isStale, loadData } from '../lib/view';
+	import type { Advice, AirData } from '../lib/schemas';
+	import { isStale, loadAdvice, loadData } from '../lib/view';
 
 	let data = $state.raw<AirData>();
+	let advice = $state.raw<Advice>();
 	let failed = $state(false);
 	let prefs = $state.raw<Prefs>({ lang: 'en', profile: 'general' });
 	// Derived so that a profile change does not reach the charts and rebuild them.
 	const lang = $derived(prefs.lang);
 	const t = $derived(DICTIONARIES[lang]);
+
+	// Advice written for another reading would contradict the numbers beside it.
+	const summary = $derived(
+		data && advice && describes(advice, data.latest) ? advice[lang][prefs.profile] : undefined
+	);
 
 	function choose(change: Partial<Prefs>) {
 		prefs = { ...prefs, ...change };
@@ -30,8 +36,10 @@
 	// Fetched in the browser: loading at prerender time would freeze the data into the build.
 	onMount(async () => {
 		prefs = loadPrefs(() => localStorage, navigator.language);
+		const adviceLoaded = loadAdvice();
 		try {
 			data = await loadData();
+			advice = await adviceLoaded;
 		} catch {
 			failed = true;
 		}
@@ -63,7 +71,7 @@
 				⚠ {t.outdated}
 			</p>
 		{/if}
-		<NowCard latest={data.latest} {lang} profile={prefs.profile} />
+		<NowCard latest={data.latest} {lang} profile={prefs.profile} {summary} />
 		<TrendChart series={data.series} {lang} />
 		<HeatmapChart heatmap={data.heatmap} {lang} />
 	{:else if failed}

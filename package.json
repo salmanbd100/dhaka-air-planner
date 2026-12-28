@@ -20,6 +20,7 @@
 		"test": "npm run test:unit -- --run"
 	},
 	"devDependencies": {
+		"@anthropic-ai/sdk": "^1.25.0",
 		"@eslint/js": "^10.0.1",
 		"@sveltejs/adapter-auto": "^8.0.1",
 		"@sveltejs/adapter-static": "^4.0.2",

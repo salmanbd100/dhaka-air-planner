@@ -1,7 +1,16 @@
+import { levelFor, type Profile } from './advice';
 import type { AqiCategory } from './aqi';
 import type { HeatmapCell } from './heatmap';
 import { DICTIONARIES, formatDhaka, hourLabel, num, type Lang } from './i18n';
-import { heatmapSchema, latestSchema, seriesSchema, type AirData, type Series } from './schemas';
+import {
+	adviceSchema,
+	heatmapSchema,
+	latestSchema,
+	seriesSchema,
+	type Advice,
+	type AirData,
+	type Series
+} from './schemas';
 
 // Colours are the EPA's AQI colours; a symbol and the category name carry the same meaning.
 export const CATEGORY_INFO: Record<AqiCategory, { symbol: string; colour: string; ink: string }> = {
@@ -16,6 +25,13 @@ export const CATEGORY_INFO: Record<AqiCategory, { symbol: string; colour: string
 // SPEC.md section 9.
 export const isStale = (updatedAt: string, now = new Date()) =>
 	now.getTime() - Date.parse(updatedAt) > 6 * 60 * 60 * 1000;
+
+export function verdictFor(category: AqiCategory, profile: Profile, lang: Lang): string {
+	const t = DICTIONARIES[lang];
+	const level = levelFor(category, profile);
+	// Outdoor workers often cannot stay in, so their top level asks for protection instead.
+	return profile === 'outdoor' && level === 'stay' ? t.outdoorStay : t.levels[level];
+}
 
 export function seriesSummary(points: Series['h24'], lang: Lang): string {
 	const sorted = [...points].sort((a, b) => a.pm25 - b.pm25);
@@ -56,4 +72,14 @@ export async function loadData(fetchFn: typeof fetch = fetch): Promise<AirData> 
 		series: seriesSchema.parse(series),
 		heatmap: heatmapSchema.parse(heatmap)
 	};
+}
+
+/** The AI text is an extra, so the page carries on without it. */
+export async function loadAdvice(fetchFn: typeof fetch = fetch): Promise<Advice | undefined> {
+	try {
+		const res = await fetchFn('/data/advice.json');
+		return res.ok ? adviceSchema.parse(await res.json()) : undefined;
+	} catch {
+		return undefined;
+	}
 }

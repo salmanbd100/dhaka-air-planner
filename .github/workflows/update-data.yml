@@ -21,7 +21,9 @@ jobs:
         env:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Runs after a failure too: when only the AI advice failed, the air data is still new.
       - name: Commit data
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"

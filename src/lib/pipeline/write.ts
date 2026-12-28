@@ -1,6 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { heatmapSchema, latestSchema, seriesSchema, type AirData } from '../schemas';
+import {
+	adviceSchema,
+	heatmapSchema,
+	latestSchema,
+	seriesSchema,
+	type Advice,
+	type AirData
+} from '../schemas';
 
 /** Validates every file before writing any, so a bad run leaves the previous data in place. */
 export async function writeData(dir: string, data: AirData): Promise<void> {
@@ -13,4 +20,10 @@ export async function writeData(dir: string, data: AirData): Promise<void> {
 	for (const [name, content] of Object.entries(files)) {
 		await writeFile(join(dir, name), `${JSON.stringify(content)}\n`);
 	}
+}
+
+export async function writeAdvice(dir: string, advice: Advice): Promise<void> {
+	const content = adviceSchema.parse(advice);
+	await mkdir(dir, { recursive: true });
+	await writeFile(join(dir, 'advice.json'), `${JSON.stringify(content)}\n`);
 }

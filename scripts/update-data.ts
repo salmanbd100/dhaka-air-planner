@@ -1,5 +1,8 @@
-// Refreshes static/data/*.json. A failure exits non-zero and leaves the previous files.
+// Refreshes static/data/*.json. A failure exits non-zero and leaves the previous files. If only the
+// AI advice fails, the new air data is kept and the page falls back to the rule-based advice.
 // DATA_DIR overrides the output folder, for trial runs.
+import Anthropic from '@anthropic-ai/sdk';
+import { updateAdvice } from '../src/lib/pipeline/advice';
 import { buildData } from '../src/lib/pipeline/build';
 import { collect, type Source } from '../src/lib/pipeline/collect';
 import { writeData } from '../src/lib/pipeline/write';
@@ -26,7 +29,20 @@ const { source, points, skipped } = await collect(sources);
 for (const reason of skipped) console.warn(`Skipped ${reason}`);
 
 const data = buildData(points, source);
-await writeData(process.env.DATA_DIR ?? 'static/data', data);
+const dir = process.env.DATA_DIR ?? 'static/data';
+await writeData(dir, data);
 console.log(
 	`${source}: ${points.length} hours, PM2.5 ${data.latest.pm25} (AQI ${data.latest.aqi}) at ${data.latest.updatedAt}`
 );
+
+// Actions passes an unset secret as an empty string.
+if (process.env.ANTHROPIC_API_KEY) {
+	try {
+		console.log(`Advice: ${await updateAdvice(dir, data, new Anthropic())}`);
+	} catch (error) {
+		console.error('Advice failed:', error instanceof Error ? error.message : error);
+		process.exitCode = 1;
+	}
+} else {
+	console.warn('ANTHROPIC_API_KEY is not set, skipping the AI advice');
+}
