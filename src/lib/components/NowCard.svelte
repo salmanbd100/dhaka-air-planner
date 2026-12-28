@@ -1,15 +1,23 @@
 <script lang="ts">
+	import { LEVEL_SYMBOLS, levelFor, type Profile } from '../advice';
+	import { DICTIONARIES, formatDhaka, num, type Lang } from '../i18n';
 	import type { Latest } from '../schemas';
-	import { CATEGORY_INFO, formatDhaka } from '../view';
+	import { CATEGORY_INFO } from '../view';
 
-	let { latest }: { latest: Latest } = $props();
+	let { latest, lang, profile }: { latest: Latest; lang: Lang; profile: Profile } = $props();
+	const t = $derived(DICTIONARIES[lang]);
 	const info = $derived(CATEGORY_INFO[latest.category]);
+	const level = $derived(levelFor(latest.category, profile));
+	// Outdoor workers often cannot stay in, so their top level asks for protection instead.
+	const verdict = $derived(
+		profile === 'outdoor' && level === 'stay' ? t.outdoorStay : t.levels[level]
+	);
 </script>
 
 <section aria-labelledby="now" class="rounded-xl border border-zinc-200 p-5">
-	<h2 id="now" class="text-sm font-medium text-zinc-600">Latest reading</h2>
+	<h2 id="now" class="text-sm font-medium text-zinc-600">{t.latest}</h2>
 	<p class="mt-2 text-5xl font-semibold">
-		{latest.pm25} <span class="text-lg font-normal text-zinc-600">µg/m³ PM2.5</span>
+		{num(lang, latest.pm25)} <span class="text-lg font-normal text-zinc-600">µg/m³ PM2.5</span>
 	</p>
 	<p
 		class="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium"
@@ -17,16 +25,19 @@
 		style:color={info.ink}
 	>
 		<span aria-hidden="true">{info.symbol}</span>
-		{info.label} · AQI {latest.aqi}
+		{t.categories[latest.category]} · AQI {num(lang, latest.aqi)}
 	</p>
-	<p class="mt-3">{info.advice}</p>
+	<div aria-live="polite">
+		<p class="mt-3 text-xl font-semibold">
+			<span aria-hidden="true">{LEVEL_SYMBOLS[level]}</span>
+			{verdict}
+		</p>
+		<p class="mt-1">{t.advice[profile][latest.category]}</p>
+	</div>
 	<p class="mt-3 text-sm text-zinc-600">
-		{formatDhaka(latest.updatedAt)} Dhaka time.
-		{#if latest.source === 'OpenAQ'}
-			Median of low-cost sensors around Dhaka, via OpenAQ.
-		{:else}
-			A modelled estimate from Open-Meteo, not a measurement.
-		{/if}
-		AQI is indicative: it applies the US EPA 24-hour scale to one hour.
+		{formatDhaka(lang, latest.updatedAt)}
+		{t.dhakaTime}{t.fullStop}
+		{latest.source === 'OpenAQ' ? t.sourceOpenAq : t.sourceOpenMeteo}
+		{t.indicative}
 	</p>
 </section>
