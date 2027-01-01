@@ -49,4 +49,29 @@ describe('hourlyMedian', () => {
 
 		expect(hourlyMedian(readings, 1).map((p) => p.pm25)).toEqual([1, 2]);
 	});
+
+	describe('while stations are still reporting the newest hours', () => {
+		const at = (hour: number) => new Date(Date.UTC(2026, 11, 27, hour)).toISOString();
+		const hours = (counts: number[]) =>
+			counts.flatMap((count, hour) =>
+				Array.from({ length: count }, (_, i) => reading(`s${i}`, 50, at(hour)))
+			);
+		const kept = (counts: number[]) => hourlyMedian(hours(counts), 3).map((p) => p.ts);
+
+		it('leaves out newest hours with under half the usual stations', () => {
+			expect(kept([40, 40, 40, 19, 3])).toEqual([at(0), at(1), at(2)]);
+		});
+
+		it('keeps a newest hour with half the usual stations', () => {
+			expect(kept([40, 40, 40, 20])).toHaveLength(4);
+		});
+
+		it('keeps thin hours in the past, which no more reports will change', () => {
+			expect(kept([40, 5, 40, 40])).toHaveLength(4);
+		});
+
+		it('takes the usual number from the last day, so a smaller network is accepted', () => {
+			expect(kept([...Array<number>(48).fill(40), ...Array<number>(24).fill(10)])).toHaveLength(72);
+		});
+	});
 });

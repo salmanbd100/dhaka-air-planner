@@ -132,4 +132,72 @@ describe('OpenAQ provider', () => {
 	it('rejects a malformed response', async () => {
 		await expect(provider({ hours: { detail: 'nope' } }).air.fetchHistory(1)).rejects.toThrow();
 	});
+
+	describe('when requests fail', () => {
+		const fine = () => Response.json({ results: [row('2026-12-28T08:00:00Z', 50)] });
+		const failure = (status: number, headers?: Record<string, string>) => () =>
+			new Response('', { status, headers });
+
+		/** `sensors` lists the answers of each sensor in turn; the last one repeats. */
+		function network(sensors: (() => Response)[][]) {
+			const calls = sensors.map(() => 0);
+			const locations = {
+				results: sensors.map((_, id) => ({
+					...locationsFixture.results[0],
+					id,
+					sensors: [{ id, parameter: { name: 'pm25' } }]
+				}))
+			};
+			const fetchFn = vi.fn<typeof fetch>((input) => {
+				const id = /sensors\/(\d+)\//.exec(input as string)?.[1];
+				if (id === undefined) return Promise.resolve(Response.json(locations));
+				const answers = sensors[Number(id)];
+				const answer = answers[Math.min(calls[Number(id)]++, answers.length - 1)];
+				return Promise.resolve(answer());
+			});
+			const sleep = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve());
+			const warn = vi.fn<(message: string) => void>();
+			const air = createOpenAqProvider({ apiKey: 'test-key', fetch: fetchFn, now, sleep, warn });
+			return { air, calls, sleep, warn };
+		}
+
+		it('tries a sensor again after a server error', async () => {
+			const { air, calls, warn } = network([[failure(500), fine]]);
+
+			await expect(air.fetchHistory(1)).resolves.toHaveLength(1);
+			expect(calls).toEqual([2]);
+			expect(warn).not.toHaveBeenCalled();
+		});
+
+		it('waits for the limit to reset before trying again after a 429', async () => {
+			const { air, sleep } = network([[failure(429, { 'x-ratelimit-reset': '12' }), fine]]);
+
+			await expect(air.fetchHistory(1)).resolves.toHaveLength(1);
+			expect(sleep).toHaveBeenCalledExactlyOnceWith(12_000);
+		});
+
+		it('goes on without a sensor that keeps failing, and says so', async () => {
+			const { air, calls, warn } = network([[fine], [failure(500)], [fine], [fine]]);
+
+			const readings = await air.fetchHistory(1);
+
+			expect(readings.map((r) => r.stationId)).toEqual(['openaq-0', 'openaq-2', 'openaq-3']);
+			expect(calls).toEqual([1, 2, 1, 1]);
+			expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('sensor 1'));
+		});
+
+		it('does not repeat a request that was refused', async () => {
+			const { air, calls } = network([[fine], [failure(404)], [fine], [fine]]);
+
+			await expect(air.fetchHistory(1)).resolves.toHaveLength(3);
+			expect(calls[1]).toBe(1);
+		});
+
+		it('gives up when more than a quarter of the sensors fail', async () => {
+			const { air, calls } = network([[failure(500)], [failure(500)], [fine], [fine]]);
+
+			await expect(air.fetchHistory(1)).rejects.toThrow('2 of 4 sensors failed');
+			expect(calls).toEqual([2, 2, 0, 0]);
+		});
+	});
 });

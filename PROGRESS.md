@@ -45,7 +45,9 @@ Update this file at the end of every working session so a fresh Claude Code sess
 - The OpenAQ limit is 60 requests a minute and a run uses one per location plus one. Call `fetchHistory` once per run and derive the latest value from it.
 - Open-Meteo is the fallback. Its values are modelled (CAMS), so the UI must say so.
 - Readings use UTC timestamps; the heatmap is in Dhaka time, day 0 is Sunday, and a cell needs 2 samples.
-- A source is skipped if it fails, is empty or is over 3 hours old.
+- A source is skipped if it fails, is empty or is over 3 hours old. If OpenAQ is skipped, the workflow commits the Open-Meteo data and still fails, so that an expired key or an outage is noticed.
+- An OpenAQ request is tried twice. A sensor that still fails is left out; if over a quarter fail, OpenAQ is skipped.
+- The newest hours are left out until half the usual number of sensors (over the last 24 hours) has reported.
 - AQI is computed from hourly PM2.5 with the 24-hour table, so the UI must call it indicative (M3).
 - The page fetches `/data/*.json` in the browser and validates it with the pipeline's schemas. ECharts loads on demand.
 - The theme is light only.
@@ -67,6 +69,7 @@ Update this file at the end of every working session so a fresh Claude Code sess
 
 ## Open questions
 
+- How late do OpenAQ sensors report? Waiting for half of them could make the data over 3 hours old and skip OpenAQ too often. Check the first live runs.
 - Are the AirGradient values in OpenAQ humidity-corrected, and should the pipeline correct them?
 - Should the heatmap use a finer scale? By AQI category most Dhaka winter cells are the same red.
 - CC BY 4.0 may need each station owner named, not only OpenAQ.

@@ -39,7 +39,11 @@ Every 2 hours a GitHub Actions job fetches readings, cleans them, computes AQI, 
 4. In the project's custom domains, add `air.salmanrahman.com`. Cloudflare creates the DNS record if it manages the domain in the same account.
 5. Run the "Update air data" workflow by hand and check that its commit starts a Cloudflare build.
 
-If a scheduled run fails, the previous data stays in place and the page warns once it is over 6 hours old.
+A scheduled run fails, and GitHub emails you, in three cases:
+
+- **OpenAQ could not be used:** the site shows Open-Meteo's modelled data until a later run succeeds.
+- **The AI advice was rejected or failed:** the new air data is published with the rule-based advice only.
+- **No source worked:** the previous data stays in place and the page warns once it is over 6 hours old.
 
 ## Data and attribution
 
